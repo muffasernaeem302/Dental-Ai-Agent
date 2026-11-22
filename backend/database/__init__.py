@@ -6,12 +6,26 @@ from sqlalchemy.orm import declarative_base
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
+from sqlalchemy.engine import make_url
+
 from core.config import settings
+
+
+def normalize_database_url(database_url: str) -> str:
+    """Prepare PostgreSQL connection strings for SQLAlchemy's asyncpg driver."""
+    url = make_url(database_url)
+    if url.drivername in {"postgres", "postgresql", "postgresql+asyncpg"}:
+        query = dict(url.query)
+        ssl_mode = query.pop("sslmode", None)
+        if ssl_mode and "ssl" not in query:
+            query["ssl"] = ssl_mode
+        url = url.set(drivername="postgresql+asyncpg", query=query)
+    return url.render_as_string(hide_password=False)
 
 
 # Create async engine
 engine = create_async_engine(
-    settings.database_url,
+    normalize_database_url(settings.database_url),
     echo=settings.debug,
     future=True,
 )

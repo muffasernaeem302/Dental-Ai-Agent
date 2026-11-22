@@ -177,10 +177,11 @@ repository into Vercel, set the **Root Directory** to `frontend`, the build
 command to `npm run build`, and the output directory to `dist`.
 
 Set `VITE_API_URL` in the Vercel project to the deployed FastAPI base URL,
-including `/api` (for example, `https://your-api.example.com/api`). The API
-must be hosted separately from the Vercel frontend. Configure its
-`CORS_ORIGINS` with the deployed frontend origin, set `DEBUG=false`, and
-provide a unique `SECRET_KEY` and a persistent `DATABASE_URL`. The default
-SQLite database is suitable only for local development; serverless local
-storage is not persistent. Add `OPENAI_API_KEY` only if live AI responses are
-required.
+including `/api` (for example, `https://your-api.example.com/api`). Import `backend/` as a second Vercel project to deploy the FastAPI API. Give it
+a managed PostgreSQL database (for example, Neon) and set `DATABASE_URL` to
+the provider's pooled connection string, `SECRET_KEY` to a unique random
+value, `DEBUG=false`, and `CORS_ORIGINS` to the deployed frontend origin. Then
+set the frontend's `VITE_API_URL` to the API deployment URL ending in `/api`
+and redeploy the frontend. The default SQLite database is suitable only for
+local development; serverless local storage is not persistent. Add
+`OPENAI_API_KEY` only if live AI responses are required.
